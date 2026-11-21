@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://w3.org">
+<html>
+<body style="margin: 8px 8px 8px 8px; background: #7F7F7F">
+<center><p id="date" title="Date"></p></center>
+<center><p id="time" title="Time"></p></center>
+<script>
+function setProp(element,property,value)
+{
+document.getElementById(element).style[property] = value;
+}
+function refr(){
+var d = new Date()
+var gth = d.getHours().toString()
+var gtm = d.getMinutes().toString()
+var gts = d.getSeconds().toString()
+var gdd = d.getDate().toString()
+var gdm = (d.getMonth()+1).toString()
+var gdy = d.getFullYear().toString()
+if (gth.length < 2)
+{
+gth="0"+gth
+}
+if (gtm.length < 2)
+{
+gtm="0"+gtm
+}
+if (gts.length < 2)
+{
+gts="0"+gts
+}
+if (gdd.length < 2)
+{
+gdd="0"+gdd
+}
+if (gdm.length < 2)
+{
+gdm="0"+gdm
+}
+if (gdy.length < 2)
+{
+gdy="0"+gdy
+}
+document.getElementById("time").innerHTML = gth+":"+gtm+":"+gts
+document.getElementById("date").innerHTML = gdd+"/"+gdm+"/"+gdy
+}
+setProp("date","font-family","'Arial'")
+setProp("date","font-size","12px")
+setProp("date","cursor","default")
+setProp("date","padding","0px 0px 0px 0px")
+setProp("date","margin","0px 0px 0px 0px")
+setProp("date","font-weight","bold")
+setProp("date","background","#7F7F7F")
+setProp("date","color","#FFFFFF")
+setProp("time","font-family","'Arial'")
+setProp("time","font-size","12px")
+setProp("time","cursor","default")
+setProp("time","padding","0px 0px 0px 0px")
+setProp("time","margin","0px 0px 0px 0px")
+setProp("time","font-weight","bold")
+setProp("time","background","#7F7F7F")
+setProp("time","color","#FFFFFF")
+setInterval(refr,500)
+</script>
+</body>
+</html>
