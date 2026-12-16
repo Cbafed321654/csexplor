@@ -20,242 +20,344 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyFileVersion("1.0.0.0")]
 namespace Local
 {
-    public class Menu : Form
-    {
-        string[] paths;
-        string[] labels;
-        ListBox startmenu;
-        Panel selection;
-        Button start;
-        Button exit;
-        Button edit;
-        Button rld;
-        public Menu()
-        {
-            Font globalf = new Font("Arial",9F,System.Drawing.FontStyle.Regular);
-            Font globalfb = new Font("Arial",9F,System.Drawing.FontStyle.Bold);
-            this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
+	public class Menu : System.Windows.Forms.Form
+	{
+		string[] paths;
+		string[] labels;
+		ListBox startmenu;
+		Panel selection;
+		Button start;
+		Button exit;
+		Button edit;
+		Button rld;
+		private Font globalf;
+		private Font globalfb;
+		[DllImport("user32.dll")]
+		static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+		public Menu()
+		{
+			globalf = new Font("Arial",9F,System.Drawing.FontStyle.Regular);
+			globalfb = new Font("Arial",9F,System.Drawing.FontStyle.Bold);
+			this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
 			this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
-            this.Location = new Point(0,(System.Windows.Forms.Screen.PrimaryScreen.WorkingArea.Height)-600);
-            this.Size = new Size(350,600);
-            startmenu = new ListBox();
-            startmenu.Dock = DockStyle.Fill;
-            selection = new Panel();
-            selection.Size = new Size(30,30);
-            selection.Dock = DockStyle.Top;
-            start = new Button();
-            start.Text = "Run";
-            start.Size = new Size(50,30);
-            start.Location = new Point(0,0);
-            start.Click += new EventHandler(Start_Click);
-            start.Font = globalf;
-            exit = new Button();
-            exit.Text = "X";
-            exit.Size = new Size(30,30);
-            exit.Location = new Point(320,0);
-            exit.Click += new EventHandler(Exit_Click);
-            exit.Font = globalfb;
-            edit = new Button();
-            edit.Text = "Edit...";
-            edit.Size = new Size(50,30);
-            edit.Location = new Point(50,0);
-            edit.Click += new EventHandler(Edit_Click);
-            edit.Font = globalf;
-            rld = new Button();
-            rld.Text = "Reload";
-            rld.Size = new Size(60,30);
-            rld.Location = new Point(100,0);
-            rld.Click += new EventHandler(Rld_Click);
-            rld.Font = globalf;
-            selection.Controls.Add(start);
-            selection.Controls.Add(exit);
-            selection.Controls.Add(edit);
-            selection.Controls.Add(rld);
-            this.Deactivate += new EventHandler(Form2_Deactivate);
-            this.FormClosed += new FormClosedEventHandler(Form2_Close);
-            this.Controls.Add(startmenu);
-            this.Controls.Add(selection);
-            LoadArray();
-        }
-        private void Form2_Deactivate(object sender,EventArgs e)
-        {
-            this.Close();
-        }
-        private void Form2_Close(object sender, FormClosedEventArgs e)
-        {
-            startmenu.Dispose();
-            start.Dispose();
-            exit.Dispose();
-            edit.Dispose();
-            rld.Dispose();
-            selection.Dispose();
-            this.Dispose();
-        }
-        private void Start_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                System.Diagnostics.Process.Start(paths[startmenu.SelectedIndex]);
-                this.Close();
-            }
-            catch(System.Exception ex)
-            {
-                System.Console.WriteLine(ex.Message);
-            }
-        }
-        private void Exit_Click(object sender, EventArgs e)
-        {
-            this.Close();
-        }
-        private void Edit_Click(object sender, EventArgs e)
-        {
-            System.Diagnostics.Process.Start(@"C:\Windows\notepad.exe",System.IO.Directory.GetCurrentDirectory()+(char)0x5C+"bar.xml");
-            this.Close();
-        }
-        private void Rld_Click(object sender, EventArgs e)
-        {
-            System.Diagnostics.Process.Start(System.IO.Directory.GetCurrentDirectory()+(char)0x5C+"exp.exe");
-            System.Windows.Forms.Application.Exit();
-        }
-        private void LoadArray()
-        {
-            System.IO.StreamReader txt = new System.IO.StreamReader(System.IO.Directory.GetCurrentDirectory()+(char)0x5C+"bar.xml");
-            string text = txt.ReadToEnd();
-            text = text.Substring(38,text.Length-38);
-            txt.Close();
-            System.Xml.XmlDocument xml = new System.Xml.XmlDocument();
-            xml.LoadXml(text);
-            System.Xml.XmlNode list = xml.FirstChild;
-            string listpaths = list["ListPaths"].InnerXml;
-            string listlabels = list["ListLabels"].InnerXml;
-            paths = listpaths.Split((char)0x7C);
-            labels = listlabels.Split((char)0x7C);
-            for (int i=0;i<paths.Length;i++)
-            {
-                startmenu.Items.AddRange(new object[] {labels[i]});
-            }
-        }
-    }
-    public class Program : Form
-    {
-        WebBrowser wb;
-        Button listb;
-        Label l;
-        Timer battery;
-        public Program()
-        {
-            Font taskfont = new Font("Arial",9F,System.Drawing.FontStyle.Regular);
-            wb = new WebBrowser();
-            wb.Size = new Size(200,48);
-            wb.Location = new Point((System.Windows.Forms.Screen.PrimaryScreen.WorkingArea.Width)-200,0);
-            string link = System.IO.Directory.GetCurrentDirectory();
-            link = link.Replace((char)0x5C,(char)0x2F);
-            link = link+"/clock.htm";
-            Uri url = new Uri(link);
-            wb.ScrollBarsEnabled = false;
-            wb.IsWebBrowserContextMenuEnabled = false;
-            wb.AllowWebBrowserDrop = false;
-            wb.Navigate(url);
-            wb.AllowNavigation = false;
-            listb = new Button();
-            listb.Text = "Start Menu";
-            listb.Click += new EventHandler(Listb_Click);
-            listb.Size = new Size(48,48);
-            LoadIcon();
-            l = new Label();
-            l.Text = (System.Windows.Forms.SystemInformation.PowerStatus.BatteryLifePercent*100).ToString()+"%";
-            l.Location = new Point((System.Windows.Forms.Screen.PrimaryScreen.WorkingArea.Width)-250,18);
-            l.Font = taskfont;
-            battery = new Timer();
-            battery.Interval = 5000;
-            battery.Tick += new EventHandler(Battery_Tick);
-            battery.Start();
-            this.TopMost = true;
-            this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
+			this.Location = new Point(0,(System.Windows.Forms.Screen.PrimaryScreen.WorkingArea.Height)-600);
+			this.Size = new Size(350,600);
+			this.Text = "Menu";
+			this.Icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location);
+			startmenu = new ListBox();
+			startmenu.Dock = DockStyle.Fill;
+			selection = new Panel();
+			selection.Size = new Size(30,30);
+			selection.Dock = DockStyle.Top;
+			start = new Button();
+			start.Text = "Run";
+			start.Size = new Size(50,30);
+			start.Location = new Point(0,0);
+			start.Click += new EventHandler(Start_Click);
+			start.Font = globalf;
+			exit = new Button();
+			exit.Text = "X";
+			exit.Size = new Size(30,30);
+			exit.Location = new Point(320,0);
+			exit.Click += new EventHandler(Exit_Click);
+			exit.Font = globalfb;
+			edit = new Button();
+			edit.Text = "Edit...";
+			edit.Size = new Size(50,30);
+			edit.Location = new Point(50,0);
+			edit.Click += new EventHandler(Edit_Click);
+			edit.Font = globalf;
+			rld = new Button();
+			rld.Text = "Reload";
+			rld.Size = new Size(60,30);
+			rld.Location = new Point(100,0);
+			rld.Click += new EventHandler(Rld_Click);
+			rld.Font = globalf;
+			selection.Controls.Add(start);
+			selection.Controls.Add(exit);
+			selection.Controls.Add(edit);
+			selection.Controls.Add(rld);
+			this.KeyPreview = true;
+			this.Deactivate += new EventHandler(Form2_Deactivate);
+			this.KeyDown += new System.Windows.Forms.KeyEventHandler(Form2_KeyDown);
+			this.Controls.Add(startmenu);
+			this.Controls.Add(selection);
+			LoadArray();
+		}
+		private void Form2_KeyDown(object sender,System.Windows.Forms.KeyEventArgs e)
+		{
+			if(e.KeyCode == System.Windows.Forms.Keys.Enter)
+			{
+				try
+				{
+					System.Diagnostics.Process.Start(paths[startmenu.SelectedIndex]);
+					ShowWindow(this.Handle,0);
+				}
+				catch(System.Exception ex)
+				{
+					System.Console.WriteLine(ex.Message);
+				}
+			}
+			if(e.KeyCode == System.Windows.Forms.Keys.Escape)
+			{
+				ShowWindow(this.Handle,0);
+			}
+		}
+		private void Form2_Deactivate(object sender,System.EventArgs e)
+		{
+			ShowWindow(this.Handle,0);
+		}
+		private void Start_Click(object sender,System.EventArgs e)
+		{
+			try
+			{
+				System.Diagnostics.Process.Start(paths[startmenu.SelectedIndex]);
+				ShowWindow(this.Handle,0);
+			}
+			catch(System.Exception ex)
+			{
+				System.Console.WriteLine(ex.Message);
+			}
+		}
+		private void Exit_Click(object sender,System.EventArgs e)
+		{
+			ShowWindow(this.Handle,0);
+		}
+		private void Edit_Click(object sender,System.EventArgs e)
+		{
+			System.Diagnostics.Process.Start(@"C:\Windows\notepad.exe",System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(),"bar.xml"));
+			ShowWindow(this.Handle,0);
+		}
+		private void Rld_Click(object sender,System.EventArgs e)
+		{
+			System.Diagnostics.Process.Start(System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(),"exp.exe"));
+			System.Windows.Forms.Application.Exit();
+		}
+		private void LoadArray()
+		{
+			
+			System.Xml.XmlDocument xml = new System.Xml.XmlDocument();
+			xml.Load((System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(),"bar.xml")).Replace((char)0x5C,'/'));
+			labels = xml.DocumentElement.ChildNodes[1].InnerXml.Split((char)0x7C);
+			string pathmod=xml.DocumentElement.ChildNodes[0].InnerXml;
+			if(pathmod.IndexOf("%ORIGIN%")!=-1)
+			{
+				pathmod=pathmod.Replace("%ORIGIN%",System.IO.Directory.GetCurrentDirectory());
+			}
+			paths=pathmod.Split((char)0x7C);
+			for (int i=0;i<paths.Length;i++)
+			{
+				startmenu.Items.AddRange(new object[] {labels[i]});
+			}
+		}
+	}
+	public class Program : System.Windows.Forms.Form
+	{
+		System.Windows.Forms.WebBrowser wb;
+		Button listb;
+		System.Windows.Forms.Label l;
+		System.Windows.Forms.Timer battery;
+		Panel batteryCanvas;
+		Menu m;
+		float percentage=0;
+		[DllImport("user32.dll")]
+		static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+		public Program()
+		{
+			percentage = System.Windows.Forms.SystemInformation.PowerStatus.BatteryLifePercent;
+			batteryCanvas = new Panel();
+			batteryCanvas.Location = new Point((System.Windows.Forms.Screen.PrimaryScreen.WorkingArea.Width)-300,0);
+			batteryCanvas.Size = new Size(50,48);
+			batteryCanvas.Paint += new PaintEventHandler(BatteryCanvas_Paint);
+			Font taskfont = new Font("Arial",9F,System.Drawing.FontStyle.Regular);
+			wb = new System.Windows.Forms.WebBrowser();
+			wb.Size = new Size(200,48);
+			wb.Location = new Point((System.Windows.Forms.Screen.PrimaryScreen.WorkingArea.Width)-200,0);
+			string link = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(),"clock.htm").Replace((char)0x5C,(char)0x2F);
+			Uri url = new Uri(link);
+			wb.ScrollBarsEnabled = false;
+			wb.IsWebBrowserContextMenuEnabled = false;
+			wb.AllowWebBrowserDrop = false;
+			wb.Navigate(url);
+			wb.AllowNavigation = false;
+			listb = new Button();
+			listb.Text = "Start Menu";
+			listb.Click += new EventHandler(Listb_Click);
+			listb.Size = new Size(48,48);
+			LoadIcon();
+			l = new Label();
+			l.Text = (System.Windows.Forms.SystemInformation.PowerStatus.BatteryLifePercent*100).ToString()+"%";
+			l.Location = new Point((System.Windows.Forms.Screen.PrimaryScreen.WorkingArea.Width)-250,18);
+			l.Font = taskfont;
+			battery = new Timer();
+			battery.Interval = 5000;
+			battery.Tick += new System.EventHandler(Battery_Tick);
+			battery.Start();
+			this.Text = "Host";
+			this.Icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location);
+			this.TopMost = true;
+			this.DoubleBuffered = true;
+			this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
 			this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
-            this.Location = new Point(0,(System.Windows.Forms.Screen.PrimaryScreen.WorkingArea.Height));
-            this.Size = new Size((System.Windows.Forms.Screen.PrimaryScreen.WorkingArea.Width),48);
-            this.FormClosed += new FormClosedEventHandler(Form1_Close);
-            this.Controls.Add(wb);
-            this.Controls.Add(listb);
-            this.Controls.Add(l);
-            LoadShortcuts();
-        }
-        private void Battery_Tick(object sender, EventArgs e)
-        {
-            l.Text = (System.Windows.Forms.SystemInformation.PowerStatus.BatteryLifePercent*100).ToString()+"%";
-        }
-        public void LoadShortcuts()
-        {
-            System.IO.StreamReader txt = new System.IO.StreamReader(System.IO.Directory.GetCurrentDirectory()+(char)0x5C+"bar.xml");
-            string text = txt.ReadToEnd();
-            text = text.Substring(38,text.Length-38);
-            txt.Close();
-            System.Xml.XmlDocument xml = new System.Xml.XmlDocument();
-            xml.LoadXml(text);
-            System.Xml.XmlNode list = xml.FirstChild;
-            string listpaths = list["TaskbarShortcutPaths"].InnerXml;
-            string listlabels = list["TaskbarShortcutLabels"].InnerXml;
-            string[] paths; paths = listpaths.Split('|');
-            string[] labels; labels = listlabels.Split('|');
-            int[] odd = new int[labels.Length];
-            for(int i=0;i<labels.Length;i++)
-            {
-                odd[i] = 1+(2*i);
-            }
-            for(int i=0;i<labels.Length;i++)
-            {
-                Font taskfont = new Font("Arial",9F,System.Drawing.FontStyle.Regular);
-                Button shortcut = new Button();
-                shortcut.Font = taskfont;
-                shortcut.Location = new Point(odd[i]*48,0);
-                shortcut.Size = new Size(96,48);
-                shortcut.Text = labels[i];
-                shortcut.Tag = paths[i];
-                shortcut.Click += new EventHandler(Shortcut_Click);
-                this.Controls.Add(shortcut);
-            }
-        }
-        public void Shortcut_Click(object sender, EventArgs e)
-        {
-            Button sndr = (Button)sender;
-            System.Diagnostics.Process.Start(sndr.Tag.ToString());
-        }
-        public void LoadIcon()
-        {
-            System.IO.StreamReader txt = new System.IO.StreamReader(System.IO.Directory.GetCurrentDirectory()+(char)0x5C+"bar.xml");
-            string text = txt.ReadToEnd();
-            text = text.Substring(38,text.Length-38);
-            txt.Close();
-            System.Xml.XmlDocument xml = new System.Xml.XmlDocument();
-            xml.LoadXml(text);
-            System.Xml.XmlNode list = xml.FirstChild;
-            string icon = list["StartMenuIcon"].InnerXml;
-            if(System.IO.File.Exists(icon))
-            {
-                
-                System.Drawing.Image img = System.Drawing.Image.FromFile(icon);
-                listb.BackgroundImage = img;
-                listb.Text = "";
-                listb.FlatStyle = FlatStyle.Flat;
-            }
-        }
-        private void Listb_Click(object sender, EventArgs e)
-        {
-            Menu m = new Menu();
-            m.ShowDialog();
-        }
-        private void Form1_Close(object sender, FormClosedEventArgs e)
-        {
-            battery.Dispose();
-            wb.Dispose();
-            l.Dispose();
-            this.Dispose();
-        }
-        [System.STAThread]
-        static void Main(string[] args)
-        {
-            Application.Run(new Program());
-        }
-    }
+			this.Location = new Point(0,(System.Windows.Forms.Screen.PrimaryScreen.WorkingArea.Height));
+			this.Size = new System.Drawing.Size((System.Windows.Forms.Screen.PrimaryScreen.WorkingArea.Width),48);
+			this.FormClosed += new FormClosedEventHandler(Form1_Close);
+			this.Controls.Add(wb);
+			this.Controls.Add(listb);
+			this.Controls.Add(l);
+			this.Controls.Add(batteryCanvas);
+			LoadShortcuts();
+		}
+		private void Battery_Tick(object sender,EventArgs e)
+		{
+			percentage = System.Windows.Forms.SystemInformation.PowerStatus.BatteryLifePercent;
+			if(l.Text != (System.Windows.Forms.SystemInformation.PowerStatus.BatteryLifePercent*100).ToString()+"%")
+			{
+				l.Text = (System.Windows.Forms.SystemInformation.PowerStatus.BatteryLifePercent*100).ToString()+"%";
+			}
+			batteryCanvas.Invalidate();
+		}
+		private void BatteryCanvas_Paint(object sender,PaintEventArgs e)
+		{
+			Pen blackPen = new Pen(Color.Black, 2);
+			Rectangle rect = batteryCanvas.ClientRectangle;
+			e.Graphics.DrawRectangle(blackPen, rect);
+			Rectangle avail = new Rectangle(0,(int)((float)batteryCanvas.Size.Height*Math.Abs(percentage-1)),batteryCanvas.Size.Width,(int)((float)batteryCanvas.Size.Height*percentage));
+			if((System.Windows.Forms.SystemInformation.PowerStatus.BatteryChargeStatus&System.Windows.Forms.BatteryChargeStatus.Charging)==System.Windows.Forms.BatteryChargeStatus.Charging)
+			{
+				e.Graphics.FillRectangle(Brushes.LightGreen,avail);
+			}
+			else
+			{
+				e.Graphics.FillRectangle(Brushes.Green,avail);
+			}
+			blackPen.Dispose();
+		}
+		public void LoadShortcuts()
+		{
+			System.Xml.XmlDocument xml = new System.Xml.XmlDocument();
+			xml.Load((System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(),"bar.xml")).Replace((char)0x5C,'/'));
+			string pathmod=xml.DocumentElement.ChildNodes[4].InnerXml;
+			if(pathmod.IndexOf("%ORIGIN%")!=-1)
+			{
+				pathmod=pathmod.Replace("%ORIGIN%",System.IO.Directory.GetCurrentDirectory());
+			}
+			string[] paths; paths=pathmod.Split((char)0x7C);
+			string[] labels; labels = xml.DocumentElement.ChildNodes[3].InnerXml.Split('|');
+			int[] odd = new int[labels.Length];
+			for(int i=0;i<labels.Length;i++)
+			{
+				odd[i] = 1+(2*i);
+			}
+			for(int i=0;i<labels.Length;i++)
+			{
+				Button shortcut = new Button();
+				shortcut.Location = new Point(odd[i]*48,0);
+				shortcut.Size = new Size(96,48);
+				shortcut.Text = labels[i];
+				shortcut.Tag = paths[i];
+				shortcut.Click += new EventHandler(Shortcut_Click);
+				string[] ecnfg; ecnfg = xml.DocumentElement.ChildNodes[5].InnerXml.Split('|');
+				string[] props; props = ecnfg[i].Split(';');
+				for(int j=0;j<props.Length;j++)
+				{
+					string[] vals; vals = props[j].Split('%');
+					if(vals[0]=="font")
+					{
+						string[] propsep; propsep = vals[1].Split(',');
+						int fsprp=0;
+						if(propsep[2]=="regular")
+						{
+							fsprp=0;
+						}
+						if(propsep[2]=="bold")
+						{
+							fsprp=1;
+						}
+						if(propsep[2]=="italic")
+						{
+							fsprp=2;
+						}
+						if(propsep[2]=="underline")
+						{
+							fsprp=4;
+						}
+						if(propsep[2]=="strikeout")
+						{
+							fsprp=8;
+						}
+						Font taskfont = new Font(propsep[0],float.Parse(propsep[1]),(System.Drawing.FontStyle)fsprp);
+						shortcut.Font=taskfont;
+					}
+					if(vals[0]=="bg")
+					{
+						Color bg = ColorTranslator.FromHtml("#"+vals[1]);
+						shortcut.BackColor=bg;
+					}
+					if(vals[0]=="fg")
+					{
+						Color fg = ColorTranslator.FromHtml("#"+vals[1]);
+						shortcut.ForeColor=fg;
+					}
+				}
+				this.Controls.Add(shortcut);
+			}
+		}
+		public void Shortcut_Click(object sender,EventArgs e)
+		{
+			Button sndr = (Button)sender;
+			System.Diagnostics.Process.Start(sndr.Tag.ToString());
+		}
+		public void LoadIcon()
+		{
+			System.Xml.XmlDocument xml = new System.Xml.XmlDocument();
+			xml.Load((System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(),"bar.xml")).Replace((char)0x5C,'/'));
+			string pathmod=xml.DocumentElement.ChildNodes[2].InnerXml;
+			if(pathmod.IndexOf("%ORIGIN%")!=-1)
+			{
+				pathmod=pathmod.Replace("%ORIGIN%",System.IO.Directory.GetCurrentDirectory());
+			}
+			if(System.IO.File.Exists(pathmod))
+			{
+				System.Drawing.Image img = System.Drawing.Image.FromFile(pathmod);
+				listb.BackgroundImage = img;
+				listb.Text = "";
+				listb.FlatStyle = FlatStyle.Flat;
+			}
+		}
+		private void Listb_Click(object sender,EventArgs e)
+		{
+			if(m==null||m.IsDisposed)
+			{
+				m=new Menu();
+			}
+			if(m.Visible)
+			{
+				m.Hide();
+				ShowWindow(m.Handle,0);
+			}
+			else
+			{
+				ShowWindow(m.Handle,5);
+				m.Activate();
+			}
+		}
+		private void Form1_Close(object sender,FormClosedEventArgs e)
+		{
+			battery.Tick -= Battery_Tick;
+			battery.Dispose();
+			batteryCanvas.Paint -= BatteryCanvas_Paint;
+			batteryCanvas.Dispose();
+			wb.Dispose();
+			l.Dispose();
+			listb.Click -= Listb_Click;
+			listb.Dispose();
+			this.Dispose();
+		}
+		[System.STAThread]
+		static void Main(string[] args)
+		{
+			Application.Run(new Program());
+		}
+	}
 }
