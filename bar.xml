@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Application>
-<ListPaths>C:\Windows\System32\cmd.exe|C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe|C:\Windows\notepad.exe|C:\Program Files\Mozilla Firefox\firefox.exe|C:\Program Files\VideoLAN\VLC\vlc.exe|C:\Program Files\Oracle\VirtualBox\VirtualBox.exe|C:\Program Files\SuperTux\bin\supertux2.exe</ListPaths>
-<ListLabels>Command Prompt|PowerShell|Notepad|Mozilla Firefox|VLC|VirtualBox|SuperTux</ListLabels>
+<ListPaths>C:\Windows\System32\cmd.exe|C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe|C:\Windows\notepad.exe|C:\Program Files\Mozilla Firefox\firefox.exe|C:\Program Files\VideoLAN\VLC\vlc.exe|C:\Program Files\Oracle\VirtualBox\VirtualBox.exe|C:\Program Files\SuperTux\bin\supertux2.exe|%USER%\AppData\Local\Programs\GIMP 3\bin\gimp.exe|%ORIGIN%\Screen_S.exe|C:\Program Files\Audacity\bin\Audacity4.exe</ListPaths>
+<ListLabels>Command Prompt|PowerShell|Notepad|Mozilla Firefox|VLC|VirtualBox|SuperTux|GIMP|Screenshooter|Audacity</ListLabels>
 <StartMenuIcon>%ORIGIN%\icon.png</StartMenuIcon>
-<TaskbarShortcutLabels>Mozilla Firefox|Task manager|Notepad++</TaskbarShortcutLabels>
-<TaskbarShortcutPaths>C:\Program Files\Mozilla Firefox\firefox.exe|C:\Windows\System32\Taskmgr.exe|C:\Program Files\Notepad++\notepad++.exe</TaskbarShortcutPaths>
-<TaskbarShortcutStyle>font%Arial,9,bold;bg%FF7F00;fg%000000;|font%Arial,9,regular;bg%000000;fg%00FF00;|font%Consolas,9,regular;bg%282828;fg%FFFF00;</TaskbarShortcutStyle>
+<TaskbarShortcutLabels>Mozilla Firefox|Task manager|Notepad++|Notepad</TaskbarShortcutLabels>
+<TaskbarShortcutPaths>C:\Program Files\Mozilla Firefox\firefox.exe|C:\Windows\System32\Taskmgr.exe|C:\Program Files\Notepad++\notepad++.exe|C:\Windows\notepad.exe</TaskbarShortcutPaths>
+<TaskbarShortcutStyle>font%Arial,9,bold;bg%FF7F00;fg%000000;align%mc|font%Arial,9,regular;bg%000000;fg%00FF00;align%mc|font%Consolas,9,regular;bg%282828;fg%FFFF00;align%mc|font%Consolas,11,regular;bg%FFFFFF;fg%000000;align%tl</TaskbarShortcutStyle>
 </Application>
 <!-- %: Set |: Element separator ;: Property separator ,: Minor property separator -->
