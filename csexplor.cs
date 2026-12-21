@@ -32,6 +32,10 @@ namespace Local
 		Button rld;
 		private Font globalf;
 		private Font globalfb;
+		private Color li_de_bg;
+		private Color li_de_fg;
+		private Color li_se_bg;
+		private Color li_se_fg;
 		[DllImport("user32.dll")]
 		static extern bool ShowWindow(IntPtr hWnd,int nCmdShow);
 		[DllImport("user32.dll")]
@@ -48,28 +52,34 @@ namespace Local
 			this.Icon=System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location);
 			startmenu=new ListBox();
 			startmenu.Dock=DockStyle.Fill;
+			startmenu.DrawItem += new DrawItemEventHandler(Startmenu_Draw);
+			startmenu.DrawMode = DrawMode.OwnerDrawVariable;
 			selection=new Panel();
 			selection.Size=new Size(30,30);
 			selection.Dock=DockStyle.Top;
 			start=new Button();
+			start.BackColor=Color.White;
 			start.Text="Run";
 			start.Size=new Size(50,30);
 			start.Location=new Point(0,0);
 			start.Click+=new EventHandler(Start_Click);
 			start.Font=globalf;
 			exit=new Button();
+			exit.BackColor=Color.White;
 			exit.Text="X";
 			exit.Size=new Size(30,30);
 			exit.Location=new Point(320,0);
 			exit.Click+=new EventHandler(Exit_Click);
 			exit.Font=globalfb;
 			edit=new Button();
+			edit.BackColor=Color.White;
 			edit.Text="Edit...";
 			edit.Size=new Size(50,30);
 			edit.Location=new Point(50,0);
 			edit.Click+=new EventHandler(Edit_Click);
 			edit.Font=globalf;
 			rld=new Button();
+			rld.BackColor=Color.White;
 			rld.Text="Reload";
 			rld.Size=new Size(60,30);
 			rld.Location=new Point(100,0);
@@ -85,6 +95,49 @@ namespace Local
 			this.Controls.Add(startmenu);
 			this.Controls.Add(selection);
 			LoadArray();
+			LoadColors();
+		}
+		private void LoadColors()
+		{
+			System.Xml.XmlDocument xml=new System.Xml.XmlDocument();
+			xml.Load((System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(),"bar.xml")).Replace((char)0x5C,'/'));
+			string[] colors=xml.DocumentElement.ChildNodes[6].InnerXml.Split('|');
+			string listcol=colors[0];
+			string selcol=colors[1];
+			string[] licol=listcol.Split(';');
+			string listbgstr=licol[0].Replace("bg%","");
+			li_de_bg=ColorTranslator.FromHtml("#"+listbgstr);
+			string listfgstr=licol[1].Replace("fg%","");
+			li_de_fg=ColorTranslator.FromHtml("#"+listfgstr);
+			string[] secol=selcol.Split(';');
+			string sebgstr=secol[0].Replace("bg%","");
+			li_se_bg=ColorTranslator.FromHtml("#"+sebgstr);
+			string sefgstr=secol[1].Replace("fg%","");
+			li_se_fg=ColorTranslator.FromHtml("#"+sefgstr);
+			startmenu.BackColor=li_de_bg;
+		}
+		private void Startmenu_Draw(object sender,DrawItemEventArgs e)
+		{
+			ListBox list=(ListBox)sender;
+			string txt=list.GetItemText(list.Items[e.Index]);
+			if((e.State & DrawItemState.Selected)==DrawItemState.Selected)
+			{
+				SolidBrush bru_bg=new SolidBrush(li_se_bg);
+				SolidBrush bru_fg=new SolidBrush(li_se_fg);
+				e.Graphics.FillRectangle(bru_bg,e.Bounds);
+				e.Graphics.DrawString(txt,e.Font,bru_fg,e.Bounds);
+				bru_bg.Dispose();
+				bru_fg.Dispose();
+			}
+			else
+			{
+				SolidBrush bru_bg=new SolidBrush(li_de_bg);
+				SolidBrush bru_fg=new SolidBrush(li_de_fg);
+				e.Graphics.FillRectangle(bru_bg,e.Bounds);
+				e.Graphics.DrawString(txt,e.Font,bru_fg,e.Bounds);
+				bru_bg.Dispose();
+				bru_fg.Dispose();
+			}
 		}
 		private void Form2_KeyDown(object sender,System.Windows.Forms.KeyEventArgs e)
 		{
@@ -127,7 +180,16 @@ namespace Local
 		}
 		private void Edit_Click(object sender,System.EventArgs e)
 		{
-			System.Diagnostics.Process.Start(@"C:\Windows\notepad.exe",System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(),"bar.xml"));
+			if(System.IO.File.Exists(System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(),"bar.xml")))
+			{
+				System.Diagnostics.Process.Start(@"C:\Windows\notepad.exe",System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(),"bar.xml"));
+			}
+			else
+			{
+				string content="<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Application>\n<ListPaths></ListPaths>\n<ListLabels></ListLabels>\n<StartMenuIcon></StartMenuIcon>\n<TaskbarShortcutLabels></TaskbarShortcutLabels>\n<TaskbarShortcutPaths></TaskbarShortcutPaths>\n<TaskbarShortcutStyle></TaskbarShortcutStyle>\n</Application>";
+				System.IO.File.WriteAllText(System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(),"bar.xml"),content);
+				System.Diagnostics.Process.Start(@"C:\Windows\notepad.exe",System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(),"bar.xml"));
+			}
 			ShowWindow(this.Handle,0);
 		}
 		private void Rld_Click(object sender,System.EventArgs e)
