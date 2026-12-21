@@ -6,5 +6,6 @@
 <TaskbarShortcutLabels>Mozilla Firefox|Task manager|Notepad++|Notepad</TaskbarShortcutLabels>
 <TaskbarShortcutPaths>C:\Program Files\Mozilla Firefox\firefox.exe|C:\Windows\System32\Taskmgr.exe|C:\Program Files\Notepad++\notepad++.exe|C:\Windows\notepad.exe</TaskbarShortcutPaths>
 <TaskbarShortcutStyle>font%Arial,9,bold;bg%FF7F00;fg%000000;align%mc|font%Arial,9,regular;bg%000000;fg%00FF00;align%mc|font%Consolas,9,regular;bg%282828;fg%FFFF00;align%mc|font%Consolas,11,regular;bg%FFFFFF;fg%000000;align%tl</TaskbarShortcutStyle>
+<ListConfigs>bg%282828;fg%FFFFFF|bg%FFFFFF;fg%282828</ListConfigs>
 </Application>
 <!-- %: Set |: Element separator ;: Property separator ,: Minor property separator -->
